@@ -8,22 +8,23 @@ const IMAGENET_MEAN = [0.485, 0.456, 0.406];
 const IMAGENET_STD = [0.229, 0.224, 0.225];
 
 export const BG_MODELS = {
-  // BiRefNet_lite (MIT), exported for the WebGPU EP. Best edges/hair; needs a
-  // GPU — its transformer activations don't fit the 4 GB wasm32 heap.
+  // BiRefNet-V2_lite (MIT + Meta DINOv3 License), fp16 ONNX with baked sigmoid
+  // for the WebGPU EP. Best edges/hair; peak activation tensor is ~385 MiB.
   birefnet: {
-    label: 'BiRefNet',
-    path: 'birefnet-lite-1024/1/model.onnx',
-    sha256: '115ae881adf3ddd4c04ceb9709c391d60413602125defcfb9c0734a725bec7cb',
-    bytes: 101455779,
+    label: 'BiRefNet-V2',
+    path: 'birefnet-v2-lite-1024/1/model.onnx',
+    sha256: '22f733f3174c662054c0f5f8b7750f637fb05eb37b6310988e8246681fc36f5f',
+    bytes: 72118499,
     size: 1024,
     mean: IMAGENET_MEAN,
     std: IMAGENET_STD,
-    input: 'input',
+    input: 'input_image',
     output: 'mask',
     backend: 'webgpu',
+    minStorageBufferBytes: 410_000_000,
   },
   // ormbg (Apache-2.0, IS-Net): fp16-stored weights, fp32 compute. CPU fallback
-  // for browsers without WebGPU (int8 would be ~6x slower on WASM).
+  // for browsers without compatible WebGPU (int8 would be ~6x slower on WASM).
   ormbg: {
     label: 'ormbg',
     path: 'ormbg/1/model.onnx',

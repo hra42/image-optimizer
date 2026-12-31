@@ -231,11 +231,11 @@ upload. PNG/WebP/AVIF and favicon outputs keep the transparency; JPEG outputs
 (including PDF pages) are flattened onto the background color picked in the
 dialog, white by default.
 
-- **Model selection:** browsers with WebGPU (and `shader-f16`) use BiRefNet_lite
-  (MIT, ~101 MB). Others use ormbg (Apache-2.0, ~88 MB) on the CPU, which takes
-  several seconds per image. Models
-  download once, are checked against pinned SHA-256 hashes, and are cached in
-  the browser.
+- **Model selection:** browsers with compatible WebGPU (`shader-f16` and ≥410 MB
+  storage buffer limits) use BiRefNet-V2_lite (MIT + Meta DINOv3 License, ~72 MB).
+  Others use ormbg (Apache-2.0, ~88 MB) on the CPU, which takes several seconds
+  per image. Models download once, are checked against pinned SHA-256 hashes,
+  and are cached in the browser.
 - **Hosting:** the models are not baked into the image. Build them with
   [`tools/bg-models`](tools/bg-models/README.md), put them on any static host
   with CORS (e.g. Cloudflare R2), and set `BG_MODEL_BASE_URL`. The ONNX runtime's

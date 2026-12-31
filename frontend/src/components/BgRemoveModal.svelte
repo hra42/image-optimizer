@@ -187,8 +187,8 @@
           {/if}
           {#if modelKey === 'ormbg'}
             <span class="text-ctp-overlay0">
-              Your browser has no WebGPU, so a CPU model is used instead: it takes a few
-              seconds and fine detail like hair may be less precise.
+              Your browser has no compatible WebGPU support, so a CPU model is used instead: it
+              takes a few seconds and fine detail like hair may be less precise.
             </span>
           {/if}
         </p>

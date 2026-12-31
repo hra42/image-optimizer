@@ -1,12 +1,12 @@
-"""Verify an exported BiRefNet ONNX model against the PyTorch reference.
+"""Verify a packaged BiRefNet-V2 ONNX model against the upstream fp32 reference.
 
-The reference is the *unpatched* upstream model (torchvision's deform_conv2d),
-so this checks the deform-conv rewrite, graph slimming, weight dedupe and fp16
-conversion end to end. Masks are compared on sample photos pulled from a pinned
-Hugging Face revision (not committed: their licenses are not ours to
-redistribute) plus a synthetic logo.
+Compares the packaged fp16+sigmoid model against upstream `onnx/model.onnx`
+(fp32 logits + sigmoid; upstream verifies `onnx/model.onnx` to 1.2e-7 MAE vs
+PyTorch fp32). Masks are checked on sample photos pulled from a pinned Hugging
+Face revision (not committed: their licenses are not ours to redistribute) plus
+a synthetic logo.
 
-Usage: uv run verify.py dist/birefnet-lite-1024/1/model.onnx
+Usage: uv run python verify.py dist/birefnet-v2-lite-1024/1/model.onnx
 Fails (non-zero exit) when any image exceeds the MAE / IoU thresholds.
 """
 
@@ -17,10 +17,8 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-import torch
 from huggingface_hub import hf_hub_download
 from PIL import Image, ImageDraw
-from transformers import AutoModelForImageSegmentation
 
 from common import BIREFNET_REPO, BIREFNET_REV
 
@@ -57,22 +55,25 @@ def preprocess(img: Image.Image, size: int, mean, std) -> np.ndarray:
     return a.transpose(2, 0, 1)[None]
 
 
+def sigmoid(logits: np.ndarray) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-np.clip(logits.astype(np.float64), -40.0, 40.0))).astype(np.float32)
+
+
 def main(model_path: str) -> int:
     manifest = json.loads((Path(model_path).parent / "manifest.json").read_text())
-    size, mean, std = (manifest["input"][k] for k in ("size", "mean", "std"))
+    inp = manifest["input"]
+    size, mean, std, input_name = inp["size"], inp["mean"], inp["std"], inp["name"]
 
-    ref = AutoModelForImageSegmentation.from_pretrained(
-        BIREFNET_REPO, revision=BIREFNET_REV, trust_remote_code=True
-    ).eval().float()
+    ref_path = hf_hub_download(BIREFNET_REPO, "onnx/model.onnx", revision=BIREFNET_REV)
+    ref = ort.InferenceSession(ref_path, providers=["CPUExecutionProvider"])
     sess = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
 
     failed = 0
     for name, img in load_samples():
         x = preprocess(img, size, mean, std)
-        with torch.inference_mode():
-            want = torch.sigmoid(ref(torch.from_numpy(x))[-1]).numpy()
+        want = sigmoid(ref.run(None, {input_name: x})[0])
         t = time.perf_counter()
-        got = sess.run(None, {"input": x})[0].astype(np.float32)
+        got = sess.run(None, {input_name: x})[0].astype(np.float32)
         dt = time.perf_counter() - t
 
         mae = float(np.abs(got - want).mean())

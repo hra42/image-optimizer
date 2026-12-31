@@ -7,9 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
 
-# Upstream sources, pinned to exact revisions so every export is reproducible.
-BIREFNET_REPO = "ZhengPeng7/BiRefNet_lite"
-BIREFNET_REV = "aa62cd87eafb9cc43056d08ef3615a14628b831d"
+# Upstream sources, pinned to exact revisions so every build is reproducible.
+BIREFNET_REPO = "ZhengPeng7/BiRefNet-V2_lite-DIS5K"
+BIREFNET_REV = "d7cd1a5619e74af544957590039dcc3268f68eab"
 ORMBG_REPO = "onnx-community/ormbg-ONNX"
 ORMBG_REV = "034e2d884afbab897e10e78fc5bb566b29533fd6"
 

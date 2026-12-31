@@ -128,8 +128,8 @@ an in-memory store with no disk or external services.
   (`lib/bgremove.worker.js`) and swap the entry's file for a transparent PNG.
   Models are hosted externally at `BG_MODEL_BASE_URL` (exposed to the SPA via
   `GET /config`) and pinned by SHA-256 in `lib/bgModels.js`. They're built by the
-  uv project in `tools/bg-models/` (a custom BiRefNet export for WebGPU; see its
-  README). The server's only part is the per-file `mattes` form field
+  uv project in `tools/bg-models/` (BiRefNet-V2_lite for WebGPU + ormbg CPU
+  fallback; see its README). The server's only part is the per-file `mattes` form field
   (parallel to `focals`): `Preset.Matte` is the color `export()` flattens alpha
   onto for JPEG (white when unset).
 

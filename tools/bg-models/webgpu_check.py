@@ -22,7 +22,7 @@ from pathlib import Path
 
 import onnx
 
-ORT_TAG = "v1.30.0"  # keep in sync with onnxruntime-web in frontend/package.json
+ORT_TAG = "v1.31.1"  # keep in sync with onnxruntime-web in frontend/package.json
 MAX_BINDINGS = 8
 SRC_URL = (
     "https://raw.githubusercontent.com/microsoft/onnxruntime/"

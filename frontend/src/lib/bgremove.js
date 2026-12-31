@@ -40,14 +40,22 @@ function failAll(message) {
   pending.clear();
 }
 
-// BiRefNet when the browser exposes a WebGPU adapter with fp16 shaders (the
-// model computes in half precision), otherwise the CPU fallback.
+// BiRefNet-V2 when the browser exposes a WebGPU adapter with fp16 shaders and
+// large enough storage buffers for its peak tensors (~385 MiB), otherwise the
+// CPU fallback.
 let picked = null;
 export function pickModel() {
   picked ??= (async () => {
     try {
       const adapter = await navigator.gpu?.requestAdapter();
-      if (adapter?.features.has('shader-f16')) return 'birefnet';
+      const minBuf = BG_MODELS.birefnet.minStorageBufferBytes ?? 0;
+      if (
+        adapter?.features.has('shader-f16') &&
+        (adapter.limits?.maxStorageBufferBindingSize ?? 0) >= minBuf &&
+        (adapter.limits?.maxBufferSize ?? 0) >= minBuf
+      ) {
+        return 'birefnet';
+      }
     } catch {
       // fall through to the CPU model
     }

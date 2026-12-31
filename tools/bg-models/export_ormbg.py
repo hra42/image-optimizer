@@ -1,7 +1,7 @@
 """Package ormbg (Apache-2.0, IS-Net) as the WASM fallback model.
 
-Browsers without a usable WebGPU adapter can't run BiRefNet (its Swin
-activations exhaust the 4 GB wasm32 heap), so they get ormbg, a plain CNN.
+Browsers without a compatible WebGPU adapter fall back to ormbg, a plain CNN
+that runs ~3.5x faster than BiRefNet-V2_lite on single-threaded WASM.
 
 Precision matters a lot on onnxruntime-web's WASM backend. Measured in Chromium
 (single thread, 1024^2): the published int8 build (dynamic quantization,
